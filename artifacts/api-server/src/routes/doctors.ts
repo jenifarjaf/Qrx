@@ -3,6 +3,7 @@ import { eq, ilike, and, or } from "drizzle-orm";
 import { db, doctorsTable, usersTable, departmentsTable, specialtiesTable, locationsTable, subscriptionsTable, countriesTable, citiesTable } from "@workspace/db";
 import { verifyAuthToken } from "../lib/token";
 import { getActor, writeAudit } from "../lib/admin";
+import { sendEmail } from "../lib/messaging";
 
 const router: IRouter = Router();
 
@@ -103,6 +104,23 @@ router.post("/doctors", async (req, res): Promise<void> => {
     paymentStatus: fee === 0 ? "free" : "unpaid", status: "inactive",
   });
 
+  // Notify doctor of successful registration
+  sendEmail(
+    email,
+    "QRX — Registration Received",
+    `Dear ${name},\n\nThank you for registering on QRX. Your application is now under review.\n\nOnce an admin approves your account you will receive another email and you can log in to complete your subscription payment (if applicable).\n\nIf you have any questions, please contact our support team.\n\nBest regards,\nQRX Team`
+  ).catch(() => {});
+
+  // Notify admin(s) of new pending doctor registration
+  const admins = await db.select().from(usersTable).where(eq(usersTable.role, "admin"));
+  for (const admin of admins) {
+    sendEmail(
+      admin.email,
+      `QRX — New Doctor Registration: ${name}`,
+      `A new doctor has registered and is awaiting your approval.\n\nName: ${name}\nEmail: ${email}\nBMDC No: ${bmdcNumber}\nBMDC Validity: ${bmdcValidityYears} years\nDegree: ${degree}\n\nPlease log in to the admin panel to review and approve or reject this registration.\n\nQRX Admin System`
+    ).catch(() => {});
+  }
+
   res.status(201).json(await enrichDoctor(doc));
 });
 
@@ -194,6 +212,17 @@ router.post("/doctors/:id/approve", async (req, res): Promise<void> => {
   if (!doc) { res.status(404).json({ error: "Not found" }); return; }
   await db.update(subscriptionsTable).set({ status: "active" }).where(eq(subscriptionsTable.doctorId, id));
   await writeAudit(actor, "approve", "doctor", id, doc.name);
+
+  // Email the doctor
+  const feeNote = doc.subscriptionFee && doc.subscriptionFee > 0
+    ? `\nYour monthly subscription fee is ৳${doc.subscriptionFee}/month. Please log in and complete your payment from your profile page to activate full access.`
+    : `\nYour account has free access based on your BMDC validity period.`;
+  sendEmail(
+    doc.email,
+    "QRX — Your Registration Has Been Approved! 🎉",
+    `Dear ${doc.name},\n\nGreat news! Your doctor registration on QRX has been approved.\n\nYou can now log in to your dashboard using your registered email and password.${feeNote}\n\nWelcome to the QRX platform!\n\nBest regards,\nQRX Team`
+  ).catch(() => {});
+
   res.json(await enrichDoctor(doc));
 });
 
@@ -202,9 +231,19 @@ router.post("/doctors/:id/reject", async (req, res): Promise<void> => {
   const actor = await getActor(req.headers.authorization);
   if (actor.role !== "admin") { res.status(403).json({ error: "Forbidden" }); return; }
   const id = parseInt(req.params.id);
+  const { reason } = req.body as { reason?: string };
   const [doc] = await db.update(doctorsTable).set({ approvalStatus: "rejected" }).where(eq(doctorsTable.id, id)).returning();
   if (!doc) { res.status(404).json({ error: "Not found" }); return; }
   await writeAudit(actor, "reject", "doctor", id, doc.name);
+
+  // Email the doctor
+  const reasonNote = reason ? `\nReason: ${reason}\n` : "";
+  sendEmail(
+    doc.email,
+    "QRX — Registration Status Update",
+    `Dear ${doc.name},\n\nWe regret to inform you that your doctor registration on QRX could not be approved at this time.${reasonNote}\nIf you believe this is an error or would like to provide additional information, please contact our support team.\n\nBest regards,\nQRX Team`
+  ).catch(() => {});
+
   res.json(await enrichDoctor(doc));
 });
 
