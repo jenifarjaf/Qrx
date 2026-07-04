@@ -1,4 +1,5 @@
 import { useState, useCallback } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useTrackAppointment } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
@@ -21,6 +22,7 @@ type TrackItem = {
 };
 
 export default function TrackQueuePage() {
+  const { t } = useLanguage();
   const [phone, setPhone] = useState("");
   const [appliedPhone, setAppliedPhone] = useState("");
   const [detail, setDetail] = useState<TrackItem | null>(null);

@@ -141,6 +141,12 @@ const T = {
     dateOfBirth: "Date of Birth", bloodGroup: "Blood Group", address: "Address",
     selectGender: "Select gender", selectBloodGroup: "Select blood group",
     showQr: "Show QR", verify: "Verify", scanToVerify: "Scan to verify this prescription",
+    // Nav extras
+    trackOrder: "Track Order", emergency: "Emergency", emergencyContacts: "Emergency Contacts",
+    paymentGateways: "Payment Gateways", shopManagement: "Shop Management", toolsManagement: "Tools Management",
+    // Status / buttons
+    unavailable: "Unavailable", trackAppointment: "Track Appointment",
+    searching: "Searching...", tracking: "Tracking...",
   },
   bn: {
     home: "হোম", findDoctor: "ডাক্তার খুঁজুন", shop: "শপ",
@@ -278,6 +284,12 @@ const T = {
     dateOfBirth: "জন্ম তারিখ", bloodGroup: "রক্তের গ্রুপ", address: "ঠিকানা",
     selectGender: "লিঙ্গ নির্বাচন করুন", selectBloodGroup: "রক্তের গ্রুপ নির্বাচন করুন",
     showQr: "QR দেখুন", verify: "যাচাই করুন", scanToVerify: "প্রেসক্রিপশন যাচাই করতে স্ক্যান করুন",
+    // Nav extras
+    trackOrder: "অর্ডার ট্র্যাক", emergency: "জরুরি", emergencyContacts: "জরুরি যোগাযোগ",
+    paymentGateways: "পেমেন্ট গেটওয়ে", shopManagement: "শপ ম্যানেজমেন্ট", toolsManagement: "টুলস ম্যানেজমেন্ট",
+    // Status / buttons
+    unavailable: "অনুপলব্ধ", trackAppointment: "অ্যাপয়েন্টমেন্ট ট্র্যাক",
+    searching: "খোঁজা হচ্ছে...", tracking: "ট্র্যাক হচ্ছে...",
   }
 } as const;
 

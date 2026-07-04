@@ -70,9 +70,9 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       <Link href="/doctors" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("findDoctor")}</Link>
       {shopEnabled && <Link href="/shop" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("shop")}</Link>}
       <Link href="/track" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("trackQueue")}</Link>
-      <Link href="/track-order" className="text-sm font-medium text-foreground hover:text-primary transition-colors">Track Order</Link>
+      <Link href="/track-order" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("trackOrder")}</Link>
       <Link href="/emergency" className="text-sm font-medium text-red-600 hover:text-red-700 transition-colors flex items-center gap-1">
-        <PhoneCall className="h-3.5 w-3.5" />Emergency
+        <PhoneCall className="h-3.5 w-3.5" />{t("emergency")}
       </Link>
       <Link href="/blog" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("blog")}</Link>
       <Link href="/doctor-register" className="text-sm font-medium text-foreground hover:text-primary transition-colors">{t("forDoctors")}</Link>

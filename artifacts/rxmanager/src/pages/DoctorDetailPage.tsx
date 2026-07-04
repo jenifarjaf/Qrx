@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { useParams } from "wouter";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { storageUrl } from "@/lib/storage";
 import { useGetDoctor, useCreateAppointment, useGetDoctorNotices, useGetDoctorReviews, useSubmitReview, getGetDoctorQueryKey } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";

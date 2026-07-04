@@ -142,10 +142,10 @@ export function DashboardLayout({ children, role, hideSidebar = false }: Dashboa
     { name: t("dataMigration"), href: "/admin/migrations", icon: Database },
     { name: t("auditLogs"), href: "/admin/audit-logs", icon: ShieldCheck },
     { name: t("settings"), href: "/admin/settings", icon: Settings },
-    { name: "Payment Gateways", href: "/admin/payment-gateways", icon: CreditCard },
-    { name: "Shop Management", href: "/admin/shop", icon: ShoppingBag },
-    { name: "Tools Management", href: "/admin/tools", icon: Wrench },
-    { name: "Emergency Contacts", href: "/admin/emergency-contacts", icon: PhoneCall },
+    { name: t("paymentGateways"), href: "/admin/payment-gateways", icon: CreditCard },
+    { name: t("shopManagement"), href: "/admin/shop", icon: ShoppingBag },
+    { name: t("toolsManagement"), href: "/admin/tools", icon: Wrench },
+    { name: t("emergencyContacts"), href: "/admin/emergency-contacts", icon: PhoneCall },
   ];
 
   const navItems = role === "doctor" ? doctorNavItems : role === "assistant" ? assistantNavItems : adminNavItems;

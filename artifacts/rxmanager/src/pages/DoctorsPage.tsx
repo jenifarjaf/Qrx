@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "wouter";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { useListDoctors, useListDepartments, useListLocations, useListCountries, useListCities, getListDoctorsQueryKey } from "@workspace/api-client-react";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { BannerSlot, AdsenseSlot } from "@/components/PromoSlots";
@@ -38,6 +39,7 @@ type Doctor = {
 };
 
 export default function DoctorsPage() {
+  const { t } = useLanguage();
   const [search, setSearch] = useState("");
   const [deptFilter, setDeptFilter] = useState("");
   const [locationFilter, setLocationFilter] = useState("");

@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useLanguage } from "@/contexts/LanguageContext";
 import { PublicLayout } from "@/components/layout/PublicLayout";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -50,6 +51,7 @@ interface Order {
 }
 
 export default function TrackOrderPage() {
+  const { t } = useLanguage();
   const [phone, setPhone] = useState("");
   const [orderId, setOrderId] = useState("");
   const [order, setOrder] = useState<Order | null>(null);
