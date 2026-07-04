@@ -1,6 +1,6 @@
 import { Router, type IRouter } from "express";
 import { eq, and } from "drizzle-orm";
-import { db, usersTable, passwordResetTokensTable, appSettingsTable, adminOtpCodesTable } from "@workspace/db";
+import { db, usersTable, passwordResetTokensTable, appSettingsTable, adminOtpCodesTable, doctorsTable } from "@workspace/db";
 import crypto from "crypto";
 import { sendEmail, sendSms } from "../lib/messaging";
 import { createAuthToken, createPendingOtpToken, verifyPendingOtpToken, verifyAuthToken } from "../lib/token";
@@ -48,6 +48,19 @@ router.post("/auth/login", async (req, res): Promise<void> => {
   if (!user || user.password !== password) {
     res.status(401).json({ error: "Invalid credentials" });
     return;
+  }
+
+  if (user.role === "doctor") {
+    const [doctor] = await db.select({ approvalStatus: doctorsTable.approvalStatus })
+      .from(doctorsTable).where(eq(doctorsTable.id, user.doctorId!));
+    if (!doctor || doctor.approvalStatus === "pending") {
+      res.status(403).json({ error: "Your registration is pending admin approval. You will be notified once your account is approved." });
+      return;
+    }
+    if (doctor.approvalStatus === "rejected") {
+      res.status(403).json({ error: "Your registration was rejected. Please contact the admin for more information." });
+      return;
+    }
   }
 
   if (user.role === "admin") {

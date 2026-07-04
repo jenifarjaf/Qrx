@@ -8,7 +8,7 @@ import { Label } from "@/components/ui/label";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Separator } from "@/components/ui/separator";
 import { Badge } from "@/components/ui/badge";
-import { ShoppingCart, Trash2, Plus, Minus, Package, ArrowLeft, CheckCircle2, Truck, MapPin, CreditCard, Banknote } from "lucide-react";
+import { ShoppingCart, Trash2, Plus, Minus, Package, ArrowLeft, CheckCircle2, Truck, MapPin, CreditCard, Banknote, Loader2, Wifi } from "lucide-react";
 import { useToast } from "@/hooks/use-toast";
 import { useAuth } from "@/contexts/AuthContext";
 import { useQueryClient } from "@tanstack/react-query";
@@ -33,7 +33,7 @@ export default function CartPage() {
   const [checkoutMode, setCheckoutMode] = useState(false);
   const [orderPlaced, setOrderPlaced] = useState(false);
   const [paymentMethod, setPaymentMethod] = useState<"cod" | "online">("cod");
-  const [payingOrderId, setPayingOrderId] = useState<number | null>(null);
+  const [redirectingToGateway, setRedirectingToGateway] = useState(false);
   const [shippingForm, setShippingForm] = useState({ shippingName: "", shippingPhone: "", shippingAddress: "", shippingCity: "", notes: "" });
   const [savedAddresses, setSavedAddresses] = useState<SavedAddress[]>([]);
   const [selectedAddressId, setSelectedAddressId] = useState<number | "new" | null>(null);
@@ -140,14 +140,34 @@ export default function CartPage() {
     if (!shippingForm.shippingName || !shippingForm.shippingPhone || !shippingForm.shippingAddress || !shippingForm.shippingCity) {
       toast({ title: "Please fill all shipping fields", variant: "destructive" }); return;
     }
+
     try {
-      await placeOrder.mutateAsync({ data: shippingForm });
+      const order = await placeOrder.mutateAsync({ data: shippingForm });
       qc.invalidateQueries({ queryKey: ["cart"] });
-      setOrderPlaced(true);
+
+      if (paymentMethod === "online") {
+        setRedirectingToGateway(true);
+        try {
+          const payRes = await payWithSslcommerz.mutateAsync({ id: (order as { id: number }).id });
+          if ((payRes as { url?: string }).url) {
+            window.location.href = (payRes as { url: string }).url;
+            return;
+          }
+          throw new Error("No gateway URL returned");
+        } catch {
+          toast({ title: "Online payment failed", description: "Your order was placed. Please pay from My Orders.", variant: "destructive" });
+          setRedirectingToGateway(false);
+          setOrderPlaced(true);
+        }
+      } else {
+        setOrderPlaced(true);
+      }
     } catch {
       toast({ title: "Order failed", variant: "destructive" });
     }
   };
+
+  const isBusy = placeOrder.isPending || redirectingToGateway;
 
   return (
     <PublicLayout>
@@ -291,8 +311,57 @@ export default function CartPage() {
                         <Input placeholder="Delivery instructions..." value={shippingForm.notes}
                           onChange={e => setShippingForm(f => ({ ...f, notes: e.target.value }))} />
                       </div>
-                      <Button type="submit" className="w-full" disabled={placeOrder.isPending}>
-                        {placeOrder.isPending ? "Placing order..." : `Place Order • ৳${total.toFixed(0)}`}
+
+                      {/* Payment Method */}
+                      <div className="pt-1">
+                        <Label className="text-xs mb-2 block">Payment Method</Label>
+                        <div className="grid grid-cols-1 gap-2">
+                          <button
+                            type="button"
+                            onClick={() => setPaymentMethod("cod")}
+                            className={`flex items-center gap-3 p-3 rounded-lg border text-sm font-medium transition-colors ${paymentMethod === "cod" ? "border-primary bg-primary/5 text-primary" : "border-border hover:bg-muted/50"}`}
+                          >
+                            <Banknote className="h-4 w-4 shrink-0" />
+                            <div className="text-left">
+                              <div>Cash on Delivery</div>
+                              <div className="text-xs font-normal text-muted-foreground">Pay when your order arrives</div>
+                            </div>
+                            {paymentMethod === "cod" && <div className="ml-auto h-2 w-2 rounded-full bg-primary" />}
+                          </button>
+                          {onlinePayAvailable && (
+                            <button
+                              type="button"
+                              onClick={() => setPaymentMethod("online")}
+                              className={`flex items-center gap-3 p-3 rounded-lg border text-sm font-medium transition-colors ${paymentMethod === "online" ? "border-primary bg-primary/5 text-primary" : "border-border hover:bg-muted/50"}`}
+                            >
+                              <Wifi className="h-4 w-4 shrink-0" />
+                              <div className="text-left">
+                                <div>Online Payment</div>
+                                <div className="text-xs font-normal text-muted-foreground">Card, bKash, Nagad via SSLCommerz</div>
+                              </div>
+                              {paymentMethod === "online" && <div className="ml-auto h-2 w-2 rounded-full bg-primary" />}
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      <Button type="submit" className="w-full gap-2" disabled={isBusy}>
+                        {isBusy ? (
+                          <>
+                            <Loader2 className="h-4 w-4 animate-spin" />
+                            {redirectingToGateway ? "Redirecting to payment…" : "Placing order…"}
+                          </>
+                        ) : paymentMethod === "online" ? (
+                          <>
+                            <CreditCard className="h-4 w-4" />
+                            Pay Online • ৳{total.toFixed(0)}
+                          </>
+                        ) : (
+                          <>
+                            <Banknote className="h-4 w-4" />
+                            Place Order (COD) • ৳{total.toFixed(0)}
+                          </>
+                        )}
                       </Button>
                     </form>
                   </CardContent>
