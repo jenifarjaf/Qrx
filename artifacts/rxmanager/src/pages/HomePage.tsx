@@ -186,7 +186,7 @@ export default function HomePage() {
       <SliderGroup slides={allSliders} position="full_width" className="pt-4" />
 
       {/* Online Doctors Now */}
-      {onlineDoctors && onlineDoctors.doctors.length > 0 && (
+      {onlineDoctors && onlineDoctors.doctors?.length > 0 && (
         <section className="py-12 bg-background">
           <div className="container mx-auto px-4">
             <div className="flex items-center justify-between mb-6">
@@ -308,7 +308,7 @@ export default function HomePage() {
       )}
 
       {/* Featured Doctors */}
-      {featuredData && featuredData.doctors.length > 0 && (
+      {featuredData && featuredData.doctors?.length > 0 && (
         <section className="py-10 sm:py-16 bg-muted/50">
           <div className="container mx-auto px-4">
             <div className="flex flex-wrap items-start justify-between gap-3 mb-6 sm:mb-8">
