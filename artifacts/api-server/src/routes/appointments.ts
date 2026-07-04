@@ -4,6 +4,7 @@ import { db, appointmentsTable, queueEntriesTable, doctorsTable, usersTable, doc
 import crypto from "crypto";
 import { sendEmail, sendSms } from "../lib/messaging";
 import { verifyAuthToken } from "../lib/token";
+import { notify } from "../lib/notify";
 
 const router: IRouter = Router();
 
@@ -122,6 +123,16 @@ router.post("/appointments", async (req, res): Promise<void> => {
 
   const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, parseInt(doctorId)));
   await sendAppointmentNotification(appt, doc?.name ?? "Doctor", doc?.chamberAddress ?? null);
+
+  // In-app notification to the doctor
+  if (doc) {
+    const [docUser] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.doctorId, doc.id));
+    if (docUser) {
+      notify(docUser.id, "appointment", "New Appointment Booked",
+        `${patientName} booked an appointment for ${appointmentDate}. Serial #${appt.serialNo}.`, appt.id
+      ).catch(() => {});
+    }
+  }
 
   res.status(201).json({ ...appt, doctorName: doc?.name ?? null, createdAt: appt.createdAt.toISOString() });
 });

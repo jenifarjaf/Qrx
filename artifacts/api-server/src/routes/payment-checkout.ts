@@ -7,6 +7,7 @@ import {
 } from "@workspace/db";
 import { verifyAuthToken } from "../lib/token";
 import { sslcommerzInitiate, sslcommerzValidate, generateTranId } from "../lib/sslcommerz";
+import { notify } from "../lib/notify";
 
 const router: IRouter = Router();
 
@@ -189,15 +190,33 @@ async function finalizeTransaction(tranId: string, incomingStatus: "success" | "
         startDate: existing.startDate ?? today,
         endDate,
       }).where(eq(subscriptionsTable.id, txn.subscriptionId));
+      // Notify the doctor about successful subscription payment
+      const [doc] = await db.select().from(doctorsTable).where(eq(doctorsTable.id, existing.doctorId));
+      if (doc) {
+        const [docUser] = await db.select({ id: usersTable.id }).from(usersTable).where(eq(usersTable.doctorId, doc.id));
+        if (docUser) {
+          notify(docUser.id, "subscription_paid", "Subscription Payment Confirmed",
+            `Your ${txn.months}-month subscription (৳${txn.amount}) has been paid. Your account is active until ${endDate ?? "N/A"}.`
+          ).catch(() => {});
+        }
+      }
     }
   }
 
   if (txn.purpose === "shop_order" && txn.orderId) {
+    const [shopOrder] = await db.select({ userId: shopOrdersTable.userId })
+      .from(shopOrdersTable).where(eq(shopOrdersTable.id, txn.orderId));
     await db.update(shopOrdersTable).set({
       paymentStatus: finalStatus === "success" ? "paid" : "unpaid",
       paymentMethod: "sslcommerz",
       ...(finalStatus === "success" ? { status: "processing" } : {}),
     }).where(eq(shopOrdersTable.id, txn.orderId));
+    // Notify the customer about order payment
+    if (finalStatus === "success" && shopOrder?.userId) {
+      notify(shopOrder.userId, "order_paid", "Order Payment Confirmed",
+        `Your shop order #${txn.orderId} payment of ৳${txn.amount} was successful. We're processing your order.`, txn.orderId
+      ).catch(() => {});
+    }
   }
 
   return { ok: true as const, txn: updated };
