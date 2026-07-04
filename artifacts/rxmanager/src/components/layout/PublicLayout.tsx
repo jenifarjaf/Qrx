@@ -41,6 +41,10 @@ export function PublicLayout({ children }: { children: ReactNode }) {
   const logoWidth = appSettings?.siteLogoWidth ?? 32;
   const logoHeight = appSettings?.siteLogoHeight ?? 32;
   const footerLogoUrl = storageUrl(appSettings?.footerLogoUrl) ?? logoUrl;
+  const footerSiteName = appSettings?.footerSiteName || "QRX";
+  const footerTagline = appSettings?.footerTagline || "QRX.COM.BD";
+  const footerCopyrightText = appSettings?.footerCopyrightText || `© ${new Date().getFullYear()} QRX.COM.BD. All rights reserved.`;
+  const footerAbout = appSettings?.footerAbout || "";
 
   useEffect(() => {
     const faviconUrl = storageUrl(appSettings?.faviconUrl);
@@ -200,19 +204,22 @@ export function PublicLayout({ children }: { children: ReactNode }) {
       </main>
       <footer className="border-t bg-card py-8 md:py-12 mt-12">
         <div className="container mx-auto px-4">
-          <div className="flex flex-col md:flex-row justify-between items-center gap-6 mb-6">
-            <div className="flex items-center gap-2">
-              {footerLogoUrl ? (
-                <img src={footerLogoUrl} alt="Logo" style={{ width: logoWidth, height: logoHeight, objectFit: "contain" }} />
-              ) : (
-                <Stethoscope className="h-6 w-6 text-primary" />
+          <div className="flex flex-col md:flex-row justify-between items-start gap-6 mb-6">
+            <div className="flex flex-col gap-2">
+              <div className="flex items-center gap-2">
+                {footerLogoUrl ? (
+                  <img src={footerLogoUrl} alt="Logo" style={{ width: logoWidth, height: logoHeight, objectFit: "contain" }} />
+                ) : (
+                  <Stethoscope className="h-6 w-6 text-primary" />
+                )}
+                <span className="font-bold text-lg">{footerSiteName}</span>
+                <span className="text-xs text-muted-foreground">{footerTagline}</span>
+              </div>
+              {footerAbout && (
+                <p className="text-sm text-muted-foreground max-w-xs">{footerAbout}</p>
               )}
-              <span className="font-bold text-lg">QRX</span>
-              <span className="text-xs text-muted-foreground">QRX.COM.BD</span>
             </div>
-            <p className="text-sm text-muted-foreground">
-              © {new Date().getFullYear()} QRX.COM.BD. {t("allRightsReserved")}
-            </p>
+            <p className="text-sm text-muted-foreground">{footerCopyrightText}</p>
             <div className="flex flex-wrap gap-4 justify-center">
               <Link href="/doctors" className="text-sm text-muted-foreground hover:text-foreground">{t("findDoctor")}</Link>
               {shopEnabled && <Link href="/shop" className="text-sm text-muted-foreground hover:text-foreground">{t("shop")}</Link>}

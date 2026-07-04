@@ -60,6 +60,12 @@ export const appSettingsTable = pgTable("app_settings", {
   siteLogoHeight: integer("site_logo_height").notNull().default(32),
   faviconUrl: text("favicon_url"),
   footerLogoUrl: text("footer_logo_url"),
+  // Footer content — editable text shown in the public site footer.
+  // Null values fall back to built-in defaults in the frontend.
+  footerSiteName: text("footer_site_name"),
+  footerTagline: text("footer_tagline"),
+  footerCopyrightText: text("footer_copyright_text"),
+  footerAbout: text("footer_about"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow().$onUpdate(() => new Date()),
 });
 

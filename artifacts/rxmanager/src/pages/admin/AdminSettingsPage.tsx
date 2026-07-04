@@ -17,7 +17,7 @@ import { Label } from "@/components/ui/label";
 import { useToast } from "@/hooks/use-toast";
 import { useUpload } from "@workspace/object-storage-web";
 import { storageUrl, MAX_UPLOAD_BYTES, ALLOWED_IMAGE_TYPES } from "@/lib/storage";
-import { Mail, MessageSquare, Settings, QrCode, KeyRound, Megaphone, Image as ImageIcon, Loader2, Palette, CreditCard, BarChart2, ShieldCheck } from "lucide-react";
+import { Mail, MessageSquare, Settings, QrCode, KeyRound, Megaphone, Image as ImageIcon, Loader2, Palette, CreditCard, BarChart2, ShieldCheck, AlignLeft } from "lucide-react";
 
 const THEME_DEFAULTS = {
   themeColorsEnabled: false,
@@ -136,6 +136,9 @@ export default function AdminSettingsPage() {
   const [hero, setHero] = useState({ imageUrl: "", overlayColor: "#0f172a", overlayOpacity: 40 });
   const [themeColors, setThemeColors] = useState(THEME_DEFAULTS);
   const [branding, setBranding] = useState({ logoUrl: "", logoWidth: 32, logoHeight: 32, faviconUrl: "", footerLogoUrl: "" });
+  const [footerContent, setFooterContent] = useState({
+    footerSiteName: "", footerTagline: "", footerCopyrightText: "", footerAbout: "",
+  });
 
   useEffect(() => {
     if (appSettings) {
@@ -151,6 +154,12 @@ export default function AdminSettingsPage() {
         logoHeight: appSettings.siteLogoHeight ?? 32,
         faviconUrl: appSettings.faviconUrl ?? "",
         footerLogoUrl: appSettings.footerLogoUrl ?? "",
+      });
+      setFooterContent({
+        footerSiteName: appSettings.footerSiteName ?? "",
+        footerTagline: appSettings.footerTagline ?? "",
+        footerCopyrightText: appSettings.footerCopyrightText ?? "",
+        footerAbout: appSettings.footerAbout ?? "",
       });
       setThemeColors({
         themeColorsEnabled: appSettings.themeColorsEnabled ?? false,
@@ -169,6 +178,13 @@ export default function AdminSettingsPage() {
       await updateAppSettings.mutateAsync({ data: { ...themeColors } });
       toast({ title: "Theme colors saved", description: themeColors.themeColorsEnabled ? "Custom colors are now live." : "Custom colors disabled — using defaults." });
     } catch { toast({ title: "Failed to save theme colors", variant: "destructive" }); }
+  };
+
+  const handleSaveFooterContent = async () => {
+    try {
+      await updateAppSettings.mutateAsync({ data: { ...footerContent } });
+      toast({ title: "Footer settings saved", description: "Changes will appear on the public site immediately." });
+    } catch { toast({ title: "Failed to save footer settings", variant: "destructive" }); }
   };
 
   const handleHeroImageSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -795,6 +811,58 @@ export default function AdminSettingsPage() {
                 </div>
               </div>
             </div>
+          </CardContent>
+        </Card>
+
+        {/* Footer Settings */}
+        <Card>
+          <CardHeader><CardTitle className="text-base flex items-center gap-2"><AlignLeft className="h-4 w-4 text-primary" />Footer Settings</CardTitle></CardHeader>
+          <CardContent className="space-y-4">
+            <p className="text-xs text-muted-foreground">
+              Customize the text shown in the public site footer. Leave any field blank to use the built-in default.
+            </p>
+            <div className="grid gap-4 sm:grid-cols-2">
+              <div className="space-y-1.5">
+                <Label>Site Name</Label>
+                <Input
+                  placeholder="QRX"
+                  value={footerContent.footerSiteName}
+                  onChange={e => setFooterContent(f => ({ ...f, footerSiteName: e.target.value }))}
+                />
+                <p className="text-xs text-muted-foreground">Brand name displayed next to the footer logo.</p>
+              </div>
+              <div className="space-y-1.5">
+                <Label>Tagline / Domain</Label>
+                <Input
+                  placeholder="QRX.COM.BD"
+                  value={footerContent.footerTagline}
+                  onChange={e => setFooterContent(f => ({ ...f, footerTagline: e.target.value }))}
+                />
+                <p className="text-xs text-muted-foreground">Small text shown beside the site name.</p>
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label>Copyright Text</Label>
+              <Input
+                placeholder={`© ${new Date().getFullYear()} QRX.COM.BD. All rights reserved.`}
+                value={footerContent.footerCopyrightText}
+                onChange={e => setFooterContent(f => ({ ...f, footerCopyrightText: e.target.value }))}
+              />
+              <p className="text-xs text-muted-foreground">Shown in the center of the footer bar.</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label>About Text <span className="text-muted-foreground font-normal">(optional)</span></Label>
+              <Textarea
+                rows={3}
+                placeholder="A short description of your platform shown below the footer logo…"
+                value={footerContent.footerAbout}
+                onChange={e => setFooterContent(f => ({ ...f, footerAbout: e.target.value }))}
+              />
+              <p className="text-xs text-muted-foreground">Optional paragraph displayed below the site name and tagline.</p>
+            </div>
+            <Button onClick={handleSaveFooterContent} disabled={updateAppSettings.isPending}>
+              Save Footer Settings
+            </Button>
           </CardContent>
         </Card>
 
